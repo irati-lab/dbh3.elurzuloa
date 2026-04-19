@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedición Elur Zuloa - Cuaderno de Laboratorio</title>
+    
+    <!-- Tailwind CSS para el layout base -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts para tipografías de cuaderno -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos en las polaroids -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CONFIGURACIÓN TAILWIND PARA FUENTES */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'hand': ['"Patrick Hand"', 'cursive'],
+                        'title': ['"Caveat"', 'cursive'],
+                        'typewriter': ['"Special Elite"', 'monospace'],
+                    },
+                    colors: {
+                        kraft: '#d4c4a8',
+                        kraftdark: '#bdae93',
+                        paper: '#fdfbf7',
+                        stone: '#535c68',
+                    }
+                }
+            }
+        }
+    </style>
+
+    <style>
+        /* ESTILOS PERSONALIZADOS SCRAPBOOK */
+        body {
+            /* Fondo que simula textura de piedra/pizarra oscura */
+            background-color: #2c3e50;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Textura de papel del cuaderno principal */
+        .notebook-page {
+            background-color: #f4ecd8;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            box-shadow: 10px 15px 25px rgba(0,0,0,0.5), inset 0 0 50px rgba(139, 69, 19, 0.1);
+            position: relative;
+        }
+
+        /* Trozos de celo (Masking Tape) */
+        .tape {
+            background-color: rgba(255, 255, 200, 0.4);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: absolute;
+            height: 30px;
+            width: 120px;
+            z-index: 10;
+            /* Bordes rasgados simulados */
+            clip-path: polygon(0% 10%, 5% 0%, 15% 10%, 25% 0%, 35% 10%, 45% 0%, 55% 10%, 65% 0%, 75% 10%, 85% 0%, 95% 10%, 100% 0%, 100% 90%, 95% 100%, 85% 90%, 75% 100%, 65% 90%, 55% 100%, 45% 90%, 35% 100%, 25% 90%, 15% 100%, 5% 90%, 0% 100%);
+        }
+
+        /* Efecto Polaroid */
+        .polaroid {
+            background: #fff;
+            padding: 10px 10px 40px 10px;
+            box-shadow: 2px 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 20;
+        }
+        .polaroid-img {
+            background: #e0e0e0;
+            height: 180px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #555;
+            border: 1px solid #ccc;
+        }
+        .polaroid-caption {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-top: 10px;
+            color: #111;
+        }
+
+        /* Post-it Note */
+        .post-it {
+            background: #ffeb3b;
+            padding: 20px;
+            box-shadow: 3px 5px 10px rgba(0,0,0,0.2);
+            position: relative;
+            border-bottom-right-radius: 60px 5px;
+        }
+
+        /* Pestañas de Navegación */
+        .nav-tab {
+            background-color: #d4c4a8;
+            border: 1px solid #a39478;
+            border-right: none;
+            transition: all 0.2s ease-in-out;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.1);
+        }
+        .nav-tab.active {
+            background-color: #f4ecd8; /* Mismo color que la página */
+            transform: translateX(5px);
+            font-weight: bold;
+            box-shadow: -4px 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-tab:hover:not(.active) {
+            background-color: #e5d8bf;
+            transform: translateX(2px);
+        }
+
+        /* Animación de cambio de página */
+        .page-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) rotate(-1deg); }
+            to { opacity: 1; transform: translateY(0) rotate(0); }
+        }
+
+        /* Subrayado estilo rotulador */
+        .highlight {
+            background: linear-gradient(104deg, rgba(255,240,120,0) 0.9%, rgba(255,240,120,0.8) 2.4%, rgba(255,240,120,0.7) 5.8%, rgba(255,240,120,0.4) 93%, rgba(255,240,120,0.0) 96%);
+            padding: 0 4px;
+        }
+    </style>
+</head>
+<body class="font-hand text-lg min-h-screen flex items-center justify-center py-10 px-2 sm:px-6">
+
+    <!-- Contenedor Principal (El Cuaderno) -->
+    <div class="max-w-6xl w-full flex flex-col md:flex-row relative z-0">
+        
+        <!-- Navegación (Pestañas) -->
+        <nav class="md:w-48 flex md:flex-col flex-row overflow-x-auto md:overflow-visible z-10 md:mt-10 md:-mr-1 pl-2 pb-2 md:pb-0 gap-1 md:gap-2 no-scrollbar">
+            <button onclick="showPage('page1')" id="tab-page1" class="nav-tab active flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">1. Intro</button>
+            <button onclick="showPage('page2')" id="tab-page2" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">2. Densidad</button>
+            <button onclick="showPage('page3')" id="tab-page3" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">3. Porosidad</button>
+            <button onclick="showPage('page4')" id="tab-page4" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">4. Prueba HCl</button>
+            <button onclick="showPage('page5')" id="tab-page5" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">5. Medida pH</button>
+            <button onclick="showPage('page6')" id="tab-page6" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">6. Veredicto</button>
+        </nav>
+
+        <!-- Área de la Página -->
+        <main class="notebook-page flex-1 p-6 sm:p-12 min-h-[80vh] rounded-xl md:rounded-l-none relative">
+            
+            <!-- PAGINA 1: INICIO -->
+            <section id="page1" class="page-content block">
+                <div class="tape top-2 left-1/2 transform -translate-x-1/2 -rotate-2"></div>
+                
+                <h1 class="font-title text-5xl md:text-7xl text-center text-stone-800 mb-6 underline decoration-wavy decoration-stone-400">
+                    🏔️ Expedición Elur Zuloa
+                </h1>
+                <h2 class="text-center text-2xl mb-10 text-stone-600">Nuestro Cuaderno de Laboratorio</h2>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center mb-10">
+                    <div class="flex-1 text-xl leading-relaxed">
+                        <p class="mb-4">¡Bienvenidos al dossier digital del proyecto Elur Zuloa! En este laboratorio hemos recogido muestras de tres tipos de piedras de nuestro nevero local:</p>
+                        <ul class="list-disc ml-8 mb-4 font-bold text-2xl font-title text-amber-900">
+                            <li>Calizas</li>
+                            <li>Pizarras</li>
+                            <li>Piedra Cerámica</li>
+                        </ul>
+                        <p>Nuestro objetivo es aprender a identificarlas como auténticos geólogos, basándonos en sus propiedades físicas y químicas experimentando en el laboratorio.</p>
+                    </div>
+                    
+                    <div class="polaroid transform rotate-3 w-64 flex-shrink-0">
+                        <div class="tape -top-3 left-10 rotate-6"></div>
+                        <div class="polaroid-img bg-stone-200">
+                            <i class="fa-solid fa-mountain text-stone-600"></i>
+                        </div>
+                        <div class="polaroid-caption">Piedras del Nevero</div>
+                    </div>
+                </div>
+
+                <!-- ADVERTENCIA IMPORTANTE (Post-it) -->
+                <div class="post-it transform -rotate-1 mt-8 max-w-3xl mx-auto">
+                    <div class="tape -top-4 left-1/2 transform -translate-x-1/2 rotate-1"></div>
+                    <h3 class="font-title text-4xl text-red-600 mb-2 text-center">🛑 ¡ATENCIÓN, ESTUDIANTES! 🛑</h3>
+                    <h4 class="text-xl font-bold text-center mb-4 underline">LECTURA OBLIGATORIA</h4>
+                    <p class="text-lg leading-snug text-center">
+                        Todos los datos, números y resultados que veréis en esta web son <span class="highlight font-bold text-red-600">TOTALMENTE INVENTADOS</span> (corresponden a una "Piedra Fantasma"). 
+                        Sirven <strong>SOLO COMO EJEMPLO</strong> para enseñaros cómo se hace un buen dossier y qué apartados debe tener. 
+                    </p>
+                    <p class="text-lg leading-snug text-center mt-3 font-bold">
+                        ¡Vosotros tenéis que realizar los cálculos y sacar las conclusiones con los datos reales de VUESTRAS piedras! <br>
+                        <span class="text-red-700">Si copiáis estos números, el proyecto estará automáticamente suspenso.</span>
+                    </p>
+                </div>
+            </section>
+
+            <!-- PAGINA 2: DENSIDAD -->
+            <section id="page2" class="page-content hidden">
+                <div class="tape top-2 -left-4 transform rotate-45 w-24"></div>
+                
+                <div class="flex justify-between items-center border-b-2 border-stone-400 pb-2 mb-6">
+                    <h2 class="font-title text-5xl text-stone-800">1. Descubriendo la Densidad</h2>
+                    <span class="font-typewriter text-stone-500 text-sm border border-stone-400 p-1 rounded">MÉTODO: ARQUÍMEDES</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Objetivo:</strong> Averiguar cuánta materia hay en un espacio determinado de nuestra roca.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Aparatos:</strong> Balanza de precisión y probeta graduada con agua.</p>
+                        
+                        <div class="bg-white/50 p-4 rounded-lg border border-stone-300 shadow-sm mb-6">
+                            <h3 class="font-bold text-xl mb-2 underline decoration-stone-400">El Procedimiento:</h3>
+                            <ol class="list-decimal ml-6 space-y-2 text-lg">
+                                <li>Pesamos la piedra <span class="highlight">totalmente seca</span> en la balanza.</li>
+                                <li>Llenamos una probeta con agua hasta una marca conocida y apuntamos el volumen inicial.</li>
+                                <li>Metemos la piedra con cuidado. El agua sube. Apuntamos el volumen final.</li>
+                                <li>Restamos el volumen final menos el inicial para sacar el volumen de la piedra.</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="font-typewriter text-center text-xl bg-stone-200 p-3 rounded-md shadow-inner">
+                            Fórmula: ρ = m / V
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="polaroid transform -rotate-2 w-full max-w-sm mb-6">
+                            <div class="tape top-0 right-4 -rotate-12"></div>
+                            <div class="polaroid-img bg-blue-100 relative overflow-hidden">
+                                <i class="fa-solid fa-weight-scale text-stone-600 absolute bottom-4 right-4 text-5xl"></i>
+                                <i class="fa-solid fa-vial text-blue-500 absolute top-4 left-1/2 text-6xl"></i>
+                                <svg class="absolute bottom-0 w-full h-12" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                    <path d="M0,10 C30,20 70,0 100,10 L100,20 L0,20 Z" fill="rgba(59,130,246,0.3)"/>
+                                </svg>
+                            </div>
+                            <div class="polaroid-caption">Calculando masa y volumen</div>
+                        </div>
+
+                        <!-- Ejemplo Inventado -->
+                        <div class="w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">FAKE DATA</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 EJEMPLO (¡Inventado!)</h4>
+                            <ul class="font-typewriter text-md space-y-1">
+                                <li>> Masa (Piedra Fantasma): <span class="text-blue-700">45.2 g</span></li>
+                                <li>> Vol. inicial agua: 50 mL</li>
+                                <li>> Vol. final agua: 66 mL</li>
+                                <li>> Vol. de la piedra: 66 - 50 = <span class="text-blue-700">16 mL</span></li>
+                                <li class="mt-2 border-t border-red-200 pt-2 font-bold">> DENSIDAD: 45.2 / 16 = <span class="text-green-700 text-lg">2.82 g/mL</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 3: POROSIDAD -->
+            <section id="page3" class="page-content hidden">
+                <div class="tape top-4 right-10 transform -rotate-6 w-32"></div>
+                
+                <h2 class="font-title text-5xl text-stone-800 mb-6 border-b-2 border-stone-400 pb-2">2. Porosidad: ¿Tiene sed?</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="order-2 md:order-1 flex flex-col items-center justify-center">
+                        <div class="polaroid transform rotate-3 w-full max-w-sm">
+                            <div class="tape -top-2 left-1/2 transform -translate-x-1/2 rotate-2"></div>
+                            <div class="polaroid-img bg-slate-200 relative">
+                                <i class="fa-solid fa-droplet text-blue-400 absolute text-4xl" style="top:20%; left:30%"></i>
+                                <i class="fa-solid fa-droplet text-blue-500 absolute text-5xl" style="top:40%; left:60%"></i>
+                                <i class="fa-solid fa-droplet text-blue-300 absolute text-3xl" style="top:60%; left:20%"></i>
+                                <i class="fa-solid fa-gem text-stone-500 absolute text-7xl z-10"></i>
+                            </div>
+                            <div class="polaroid-caption">Absorbiendo H2O...</div>
+                        </div>
+                        
+                        <div class="mt-8 w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">FAKE DATA</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 EJEMPLO (¡Inventado!)</h4>
+                            <ul class="font-typewriter text-md space-y-2">
+                                <li>> Masa seca: 45.2 g</li>
+                                <li>> Masa húmeda: 48.5 g</li>
+                                <li class="border-t border-red-200 pt-2">> Agua absorbida: 48.5 - 45.2 = <span class="text-green-700 font-bold text-lg">3.3 g</span></li>
+                                <li class="text-sm italic text-stone-600">(Conclusión: ¡Absorbe bastante, es muy porosa!)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="order-1 md:order-2">
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Objetivo:</strong> Medir los espacios vacíos (poros) dentro de la roca comprobando cuánta agua puede absorber.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Aparatos:</strong> Balanza, vaso de precipitados, agua y papel secante.</p>
+                        
+                        <div class="bg-white/60 p-5 rounded-lg border border-stone-300 shadow-sm relative">
+                            <i class="fa-solid fa-thumbtack absolute -top-3 left-4 text-red-500 text-2xl drop-shadow-md"></i>
+                            <h3 class="font-bold text-xl mb-2 ml-4">Pasos a seguir:</h3>
+                            <ol class="list-decimal ml-6 space-y-3 text-lg">
+                                <li>Apuntamos el peso de la piedra seca (el dato del apartado 1).</li>
+                                <li>Sumergimos la piedra en el vaso de precipitados con agua y la dejamos un buen rato para que se "beba" todo lo que pueda.</li>
+                                <li>La sacamos y la secamos <span class="highlight font-bold">LIGERAMENTE</span> por fuera con el papel secante. (Queremos quitar el charco de fuera, no el agua de dentro de los poros).</li>
+                                <li>La volvemos a pesar. La diferencia de peso nos dice el agua atrapada.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 4: REACTIVIDAD HCl -->
+            <section id="page4" class="page-content hidden">
+                <div class="tape top-2 left-1/2 transform -translate-x-1/2 rotate-1"></div>
+                
+                <h2 class="font-title text-5xl text-stone-800 mb-6 border-b-2 border-stone-400 pb-2">3. La prueba del Ácido (HCl)</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                    <div class="lg:col-span-3">
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Objetivo:</strong> Detectar la presencia de carbonato cálcico en la composición de la roca.</p>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Aparatos:</strong> Ácido clorhídrico (HCl) diluido, pipeta Pasteur, <span class="highlight">gafas y guantes de seguridad</span>.</p>
+                        
+                        <p class="text-xl mb-4 bg-white/50 p-3 rounded">
+                            <strong>Procedimiento:</strong> Echamos unas gotas de HCl sobre la superficie de la piedra y observamos si hay efervescencia (burbujeo constante).
+                        </p>
+
+                        <!-- Ojo al dato -->
+                        <div class="bg-green-100 border-l-4 border-green-600 p-4 mb-6 shadow-sm transform rotate-1">
+                            <h4 class="font-bold text-green-800 text-xl flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-leaf"></i> ¡OJO AL DATO GEOLÓGICO!
+                            </h4>
+                            <p class="text-lg">
+                                Al echar el ácido, es normal que <strong>TODAS</strong> las piedras burbujeen un poquito al principio. ¡No os confundáis! Ese primer burbujeo se debe a que el ácido reacciona con <strong>restos de materia orgánica</strong> (musgo, tierra, bacterias del nevero). 
+                                <br><br>Hay que fijarse si la reacción es <strong>fuerte y continua</strong>. Si sigue burbujeando tras limpiar la superficie, la propia piedra está reaccionando.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 flex flex-col items-center">
+                        <div class="polaroid transform rotate-4 w-full max-w-xs mb-4">
+                            <div class="polaroid-img bg-stone-300 relative">
+                                <i class="fa-solid fa-eye-dropper absolute text-4xl text-amber-600" style="top:20%; left:40%"></i>
+                                <i class="fa-solid fa-circle-nodes absolute text-white text-sm" style="top:50%; left:50%"></i>
+                                <i class="fa-solid fa-circle-nodes absolute text-white text-lg" style="top:45%; left:55%"></i>
+                                <i class="fa-solid fa-gem text-stone-700 absolute text-6xl" style="bottom:20%; left:30%"></i>
+                            </div>
+                            <div class="polaroid-caption">Gotas de HCl y burbujas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-6 mt-2">
+                    <div class="flex-1 bg-stone-800 text-green-400 font-typewriter p-4 rounded-lg shadow-inner">
+                        <p class="text-stone-300 mb-2 text-sm">// Reacción química si es Caliza (tiene Carbonato Cálcico):</p>
+                        <p class="text-lg md:text-xl text-center">CaCO<sub>3</sub> + 2HCl &rarr; CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub> &uarr;</p>
+                        <p class="text-stone-400 text-xs text-center mt-1">(El CO2 es el gas de las burbujas)</p>
+                    </div>
+
+                    <div class="flex-1 border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                        <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">FAKE DATA</div>
+                        <h4 class="font-title text-2xl text-red-700 mb-2">📝 EJEMPLO (¡Inventado!)</h4>
+                        <p class="text-lg">
+                            Al echar el ácido, burbujeó un poco al principio por la materia orgánica, pero <strong>luego se detuvo por completo</strong>. 
+                        </p>
+                        <p class="font-bold text-xl text-red-600 mt-2 text-center border-t border-red-200 pt-2">
+                            Resultado: NEGATIVO (No tiene CaCO<sub>3</sub>)
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 5: pH -->
+            <section id="page5" class="page-content hidden">
+                <div class="tape top-6 left-10 transform -rotate-12 w-20"></div>
+                <div class="tape top-6 right-10 transform rotate-12 w-20"></div>
+
+                <h2 class="font-title text-5xl text-stone-800 mb-6 text-center">4. Midiendo el pH</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Objetivo:</strong> Comprobar si la piedra libera iones H<sup>+</sup> (ácidos) u OH<sup>-</sup> (básicos) alterando el agua del entorno.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Aparatos:</strong> Vaso de precipitados, agua destilada (pH 7 neutro), tiras reactivas o pH-metro.</p>
+                        
+                        <div class="bg-white/60 p-4 rounded border border-stone-300">
+                            <h3 class="font-bold text-xl mb-2">Pasos a seguir:</h3>
+                            <ol class="list-decimal ml-6 space-y-2 text-lg">
+                                <li>Sumergimos la piedra en agua destilada durante un tiempo.</li>
+                                <li>Medimos el pH del agua en contacto con la piedra.</li>
+                                <li><span class="highlight">Si sube de 7:</span> suelta OH<sup>-</sup> (Básica).</li>
+                                <li><span class="highlight">Si baja de 7:</span> suelta H<sup>+</sup> (Ácida).</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="polaroid transform rotate-1 w-full max-w-sm mb-6">
+                            <div class="polaroid-img bg-green-50 flex-col gap-2">
+                                <!-- Simulando escala de pH -->
+                                <div class="w-3/4 h-6 flex rounded overflow-hidden mb-2">
+                                    <div class="flex-1 bg-red-500"></div>
+                                    <div class="flex-1 bg-orange-400"></div>
+                                    <div class="flex-1 bg-yellow-300"></div>
+                                    <div class="flex-1 bg-green-500"></div>
+                                    <div class="flex-1 bg-blue-500"></div>
+                                    <div class="flex-1 bg-purple-600"></div>
+                                </div>
+                                <i class="fa-solid fa-fill-drip text-yellow-600 text-5xl"></i>
+                            </div>
+                            <div class="polaroid-caption">Tira reactiva en el agua</div>
+                        </div>
+
+                        <div class="w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">FAKE DATA</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 EJEMPLO (¡Inventado!)</h4>
+                            <ul class="font-typewriter text-lg space-y-1">
+                                <li>> pH agua inicial: 7.0</li>
+                                <li>> pH agua final: <span class="text-green-700 font-bold">6.8</span></li>
+                                <li class="text-sm text-stone-600 mt-2 border-t border-red-200 pt-2">
+                                    (Ligerísimamente ácida, prácticamente neutra).
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 6: CONCLUSIONES -->
+            <section id="page6" class="page-content hidden">
+                <div class="tape top-2 right-1/4 transform rotate-3 w-32"></div>
+
+                <h2 class="font-title text-5xl text-stone-800 mb-6 text-center">5. El Veredicto</h2>
+
+                <!-- Chuleta del Geólogo -->
+                <div class="bg-[#f0e6d2] border-2 border-stone-400 p-5 rounded-lg mb-8 shadow-[4px_4px_0_0_rgba(83,92,104,1)]">
+                    <h3 class="font-title text-4xl text-stone-800 mb-4 flex justify-center items-center gap-3">
+                        <i class="fa-solid fa-map-location-dot"></i> La Chuleta del Geólogo
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b pb-1">🪨 Caliza</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Densidad: Media</li>
+                                <li>• Porosidad: Algo porosa</li>
+                                <li>• HCl: <strong class="text-red-600">REACCIÓN FUERTE</strong></li>
+                                <li>• pH: Suele ser básico (>7)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-stone-200 p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b border-stone-400 pb-1">⬛ Pizarra</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Densidad: <strong class="text-green-700">Alta</strong></li>
+                                <li>• Porosidad: <strong class="text-red-600">Casi nula (Impermeable)</strong></li>
+                                <li>• HCl: SIN reacción continua</li>
+                                <li>• pH: Neutro/Inalterado</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-100 p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b border-amber-300 pb-1">🧱 Piedra Cerámica</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Densidad: Variable</li>
+                                <li>• Porosidad: <strong class="text-green-700">MUY porosa</strong></li>
+                                <li>• HCl: SIN reacción continua</li>
+                                <li>• pH: Variable, suele ser neutro</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conclusión del ejemplo -->
+                <div class="border-4 border-double border-red-500 bg-red-50 p-6 rounded relative transform -rotate-1">
+                    <div class="absolute -top-4 -left-4 bg-red-600 text-white font-bold px-4 py-2 rounded-full transform -rotate-12 shadow-lg border-2 border-white">
+                        CASO DE EJEMPLO
+                    </div>
+                    <h3 class="font-title text-3xl text-red-800 mb-4 ml-6">¿Qué era nuestra "Piedra Fantasma"?</h3>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 items-center">
+                        <div class="flex-1 text-xl leading-relaxed">
+                            <p>Resumen de nuestros datos inventados:</p>
+                            <ul class="font-typewriter text-stone-700 ml-4 mb-4">
+                                <li>> Densidad: 2.82 g/mL (Alta)</li>
+                                <li>> Absorbió 3.3 g de agua (Bastante porosa)</li>
+                                <li>> HCl: NEGATIVO</li>
+                                <li>> pH: 6.8 (Neutro)</li>
+                            </ul>
+                            <p class="bg-white p-3 rounded border border-red-200 shadow-sm">
+                                <strong>Análisis:</strong> Al no reaccionar al ácido de forma continua, descartamos la <em>Caliza</em>. Al absorber mucha agua (muy porosa), descartamos la <em>Pizarra</em>, que es impermeable. Por descarte, las pruebas apuntan a que es un fragmento de...
+                            </p>
+                        </div>
+                        <div class="text-center bg-red-200 p-6 rounded-full w-48 h-48 flex flex-col items-center justify-center border-4 border-red-400 shadow-inner flex-shrink-0">
+                            <i class="fa-solid fa-chess-rook text-5xl text-red-800 mb-2"></i>
+                            <span class="font-bold text-2xl font-title leading-none">PIEDRA<br>CERÁMICA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cierre -->
+                <div class="mt-8 text-center bg-stone-800 text-white p-6 rounded-lg transform rotate-1 shadow-xl">
+                    <h3 class="font-title text-4xl text-amber-400 mb-2">¡AHORA ES VUESTRO TURNO!</h3>
+                    <p class="text-xl font-hand">Id a vuestro dossier real y demostrad lo que habéis descubierto cruzando los datos auténticos de las piedras de vuestro grupo.</p>
+                </div>
+                <div class="tape bottom-2 right-1/2 transform translate-x-1/2 rotate-1 w-40"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- SCRIPT DE NAVEGACIÓN -->
+    <script>
+        function showPage(pageId) {
+            // 1. Ocultar todas las páginas
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('block');
+            });
+
+            // 2. Mostrar la página seleccionada
+            const selectedPage = document.getElementById(pageId);
+            selectedPage.classList.remove('hidden');
+            selectedPage.classList.add('block');
+
+            // 3. Actualizar estilos de las pestañas
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active', 'font-bold');
+            });
+            
+            const activeTab = document.getElementById('tab-' + pageId);
+            activeTab.classList.add('active', 'font-bold');
+
+            // 4. Scrollear al inicio en móviles si es necesario
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
