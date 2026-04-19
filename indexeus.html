@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elur Zuloa Espedizioa - Laborategiko Koadernoa</title>
+    
+    <!-- Tailwind CSS para el layout base -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts para tipografías de cuaderno -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos en las polaroids -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CONFIGURACIÓN TAILWIND PARA FUENTES */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'hand': ['"Patrick Hand"', 'cursive'],
+                        'title': ['"Caveat"', 'cursive'],
+                        'typewriter': ['"Special Elite"', 'monospace'],
+                    },
+                    colors: {
+                        kraft: '#d4c4a8',
+                        kraftdark: '#bdae93',
+                        paper: '#fdfbf7',
+                        stone: '#535c68',
+                    }
+                }
+            }
+        }
+    </style>
+
+    <style>
+        /* ESTILOS PERSONALIZADOS SCRAPBOOK */
+        body {
+            /* Fondo que simula textura de piedra/pizarra oscura */
+            background-color: #2c3e50;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Textura de papel del cuaderno principal */
+        .notebook-page {
+            background-color: #f4ecd8;
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            box-shadow: 10px 15px 25px rgba(0,0,0,0.5), inset 0 0 50px rgba(139, 69, 19, 0.1);
+            position: relative;
+        }
+
+        /* Trozos de celo (Masking Tape) */
+        .tape {
+            background-color: rgba(255, 255, 200, 0.4);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: absolute;
+            height: 30px;
+            width: 120px;
+            z-index: 10;
+            /* Bordes rasgados simulados */
+            clip-path: polygon(0% 10%, 5% 0%, 15% 10%, 25% 0%, 35% 10%, 45% 0%, 55% 10%, 65% 0%, 75% 10%, 85% 0%, 95% 10%, 100% 0%, 100% 90%, 95% 100%, 85% 90%, 75% 100%, 65% 90%, 55% 100%, 45% 90%, 35% 100%, 25% 90%, 15% 100%, 5% 90%, 0% 100%);
+        }
+
+        /* Efecto Polaroid */
+        .polaroid {
+            background: #fff;
+            padding: 10px 10px 40px 10px;
+            box-shadow: 2px 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 20;
+        }
+        .polaroid-img {
+            background: #e0e0e0;
+            height: 180px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #555;
+            border: 1px solid #ccc;
+        }
+        .polaroid-caption {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-top: 10px;
+            color: #111;
+        }
+
+        /* Post-it Note */
+        .post-it {
+            background: #ffeb3b;
+            padding: 20px;
+            box-shadow: 3px 5px 10px rgba(0,0,0,0.2);
+            position: relative;
+            border-bottom-right-radius: 60px 5px;
+        }
+
+        /* Pestañas de Navegación */
+        .nav-tab {
+            background-color: #d4c4a8;
+            border: 1px solid #a39478;
+            border-right: none;
+            transition: all 0.2s ease-in-out;
+            box-shadow: -2px 2px 5px rgba(0,0,0,0.1);
+        }
+        .nav-tab.active {
+            background-color: #f4ecd8; /* Mismo color que la página */
+            transform: translateX(5px);
+            font-weight: bold;
+            box-shadow: -4px 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-tab:hover:not(.active) {
+            background-color: #e5d8bf;
+            transform: translateX(2px);
+        }
+
+        /* Animación de cambio de página */
+        .page-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) rotate(-1deg); }
+            to { opacity: 1; transform: translateY(0) rotate(0); }
+        }
+
+        /* Subrayado estilo rotulador */
+        .highlight {
+            background: linear-gradient(104deg, rgba(255,240,120,0) 0.9%, rgba(255,240,120,0.8) 2.4%, rgba(255,240,120,0.7) 5.8%, rgba(255,240,120,0.4) 93%, rgba(255,240,120,0.0) 96%);
+            padding: 0 4px;
+        }
+    </style>
+</head>
+<body class="font-hand text-lg min-h-screen flex items-center justify-center py-10 px-2 sm:px-6">
+
+    <!-- Contenedor Principal (El Cuaderno) -->
+    <div class="max-w-6xl w-full flex flex-col md:flex-row relative z-0">
+        
+        <!-- Navegación (Pestañas) -->
+        <nav class="md:w-48 flex md:flex-col flex-row overflow-x-auto md:overflow-visible z-10 md:mt-10 md:-mr-1 pl-2 pb-2 md:pb-0 gap-1 md:gap-2 no-scrollbar">
+            <button onclick="showPage('page1')" id="tab-page1" class="nav-tab active flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">1. Sarrera</button>
+            <button onclick="showPage('page2')" id="tab-page2" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">2. Dentsitatea</button>
+            <button onclick="showPage('page3')" id="tab-page3" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">3. Porositatea</button>
+            <button onclick="showPage('page4')" id="tab-page4" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">4. HCl Proba</button>
+            <button onclick="showPage('page5')" id="tab-page5" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">5. pH Neurketa</button>
+            <button onclick="showPage('page6')" id="tab-page6" class="nav-tab flex-shrink-0 px-4 py-3 rounded-t-lg md:rounded-t-none md:rounded-l-lg text-left font-title text-xl text-stone-800">6. Epaia</button>
+        </nav>
+
+        <!-- Área de la Página -->
+        <main class="notebook-page flex-1 p-6 sm:p-12 min-h-[80vh] rounded-xl md:rounded-l-none relative">
+            
+            <!-- PAGINA 1: INICIO -->
+            <section id="page1" class="page-content block">
+                <div class="tape top-2 left-1/2 transform -translate-x-1/2 -rotate-2"></div>
+                
+                <h1 class="font-title text-5xl md:text-7xl text-center text-stone-800 mb-6 underline decoration-wavy decoration-stone-400">
+                    🏔️ Elur Zuloa Espedizioa
+                </h1>
+                <h2 class="text-center text-2xl mb-10 text-stone-600">Gure Laborategiko Koadernoa</h2>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center mb-10">
+                    <div class="flex-1 text-xl leading-relaxed">
+                        <p class="mb-4">Ongi etorri Elur Zuloa proiektuaren dosier digitalera! Laborategi honetan, bertako elurzuloan jasotako hiru harri motaren laginak aztertu ditugu:</p>
+                        <ul class="list-disc ml-8 mb-4 font-bold text-2xl font-title text-amber-900">
+                            <li>Kareharriak</li>
+                            <li>Arbelak</li>
+                            <li>Harri Zeramikoa</li>
+                        </ul>
+                        <p>Gure helburua da benetako geologo gisa identifikatzen ikastea, laborategian haien propietate fisiko eta kimikoekin esperimentatuz.</p>
+                    </div>
+                    
+                    <div class="polaroid transform rotate-3 w-64 flex-shrink-0">
+                        <div class="tape -top-3 left-10 rotate-6"></div>
+                        <div class="polaroid-img bg-stone-200">
+                            <i class="fa-solid fa-mountain text-stone-600"></i>
+                        </div>
+                        <div class="polaroid-caption">Elurzuloko Harriak</div>
+                    </div>
+                </div>
+
+                <!-- ADVERTENCIA IMPORTANTE (Post-it) -->
+                <div class="post-it transform -rotate-1 mt-8 max-w-3xl mx-auto">
+                    <div class="tape -top-4 left-1/2 transform -translate-x-1/2 rotate-1"></div>
+                    <h3 class="font-title text-4xl text-red-600 mb-2 text-center">🛑 KONTUZ, IKASLEAK! 🛑</h3>
+                    <h4 class="text-xl font-bold text-center mb-4 underline">NAHITAEZKO IRAKURKETA</h4>
+                    <p class="text-lg leading-snug text-center">
+                        Webgune honetan ikusiko dituzuen datu, zenbaki eta emaitza guztiak <span class="highlight font-bold text-red-600">ASMATUTAKOAK DIRA</span> ("Harri Mamu" batenak dira). 
+                        <strong>ADIBIDE GISA BAKARRIK</strong> balio dute, dosier on bat nola egiten den eta zein atal eduki behar dituen erakusteko. 
+                    </p>
+                    <p class="text-lg leading-snug text-center mt-3 font-bold">
+                        Zuek kalkuluak egin eta ondorioak atera behar dituzue ZUEN harrien benetako datuekin! <br>
+                        <span class="text-red-700">Zenbaki hauek kopiatuz gero, proiektua automatikoki suspendituta egongo da.</span>
+                    </p>
+                </div>
+            </section>
+
+            <!-- PAGINA 2: DENSIDAD -->
+            <section id="page2" class="page-content hidden">
+                <div class="tape top-2 -left-4 transform rotate-45 w-24"></div>
+                
+                <div class="flex justify-between items-center border-b-2 border-stone-400 pb-2 mb-6">
+                    <h2 class="font-title text-5xl text-stone-800">1. Dentsitatea Ezagutzen</h2>
+                    <span class="font-typewriter text-stone-500 text-sm border border-stone-400 p-1 rounded">METODOA: ARKIMEDES</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Helburua:</strong> Gure harriaren espazio jakin batean zenbat materia dagoen asmatzea.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Tresnak:</strong> Zehaztasun-balantza eta probeta graduatua urarekin.</p>
+                        
+                        <div class="bg-white/50 p-4 rounded-lg border border-stone-300 shadow-sm mb-6">
+                            <h3 class="font-bold text-xl mb-2 underline decoration-stone-400">Prozedura:</h3>
+                            <ol class="list-decimal ml-6 space-y-2 text-lg">
+                                <li>Harria <span class="highlight">erabat lehorra</span> pisatzen dugu balantzan.</li>
+                                <li>Probeta bat urez betetzen dugu marka ezagun bateraino eta hasierako bolumena apuntatzen dugu.</li>
+                                <li>Harria kontu handiz sartzen dugu. Urak gora egiten du. Amaierako bolumena apuntatzen dugu.</li>
+                                <li>Amaierako bolumenari hasierakoa kentzen diogu harriaren bolumena ateratzeko.</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="font-typewriter text-center text-xl bg-stone-200 p-3 rounded-md shadow-inner">
+                            Formula: ρ = m / V
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="polaroid transform -rotate-2 w-full max-w-sm mb-6">
+                            <div class="tape top-0 right-4 -rotate-12"></div>
+                            <div class="polaroid-img bg-blue-100 relative overflow-hidden">
+                                <i class="fa-solid fa-weight-scale text-stone-600 absolute bottom-4 right-4 text-5xl"></i>
+                                <i class="fa-solid fa-vial text-blue-500 absolute top-4 left-1/2 text-6xl"></i>
+                                <svg class="absolute bottom-0 w-full h-12" viewBox="0 0 100 20" preserveAspectRatio="none">
+                                    <path d="M0,10 C30,20 70,0 100,10 L100,20 L0,20 Z" fill="rgba(59,130,246,0.3)"/>
+                                </svg>
+                            </div>
+                            <div class="polaroid-caption">Masa eta bolumena kalkulatzen</div>
+                        </div>
+
+                        <!-- Ejemplo Inventado -->
+                        <div class="w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">DATU ASMATUAK</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 ADIBIDEA (Asmatua!)</h4>
+                            <ul class="font-typewriter text-md space-y-1">
+                                <li>> Masa (Harri Mamua): <span class="text-blue-700">45.2 g</span></li>
+                                <li>> Uraren hasierako bol.: 50 mL</li>
+                                <li>> Uraren amaierako bol.: 66 mL</li>
+                                <li>> Harriaren bolumena: 66 - 50 = <span class="text-blue-700">16 mL</span></li>
+                                <li class="mt-2 border-t border-red-200 pt-2 font-bold">> DENTSITATEA: 45.2 / 16 = <span class="text-green-700 text-lg">2.82 g/mL</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 3: POROSIDAD -->
+            <section id="page3" class="page-content hidden">
+                <div class="tape top-4 right-10 transform -rotate-6 w-32"></div>
+                
+                <h2 class="font-title text-5xl text-stone-800 mb-6 border-b-2 border-stone-400 pb-2">2. Porositatea: Egarri al da?</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="order-2 md:order-1 flex flex-col items-center justify-center">
+                        <div class="polaroid transform rotate-3 w-full max-w-sm">
+                            <div class="tape -top-2 left-1/2 transform -translate-x-1/2 rotate-2"></div>
+                            <div class="polaroid-img bg-slate-200 relative">
+                                <i class="fa-solid fa-droplet text-blue-400 absolute text-4xl" style="top:20%; left:30%"></i>
+                                <i class="fa-solid fa-droplet text-blue-500 absolute text-5xl" style="top:40%; left:60%"></i>
+                                <i class="fa-solid fa-droplet text-blue-300 absolute text-3xl" style="top:60%; left:20%"></i>
+                                <i class="fa-solid fa-gem text-stone-500 absolute text-7xl z-10"></i>
+                            </div>
+                            <div class="polaroid-caption">H2O xurgatzen...</div>
+                        </div>
+                        
+                        <div class="mt-8 w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">DATU ASMATUAK</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 ADIBIDEA (Asmatua!)</h4>
+                            <ul class="font-typewriter text-md space-y-2">
+                                <li>> Masa lehorra: 45.2 g</li>
+                                <li>> Masa hezea: 48.5 g</li>
+                                <li class="border-t border-red-200 pt-2">> Xurgatutako ura: 48.5 - 45.2 = <span class="text-green-700 font-bold text-lg">3.3 g</span></li>
+                                <li class="text-sm italic text-stone-600">(Ondorioa: Asko xurgatzen du, oso porotsua da!)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="order-1 md:order-2">
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Helburua:</strong> Harriaren barruko espazio hutsak (poroak) neurtzea, zenbat ur xurga dezakeen egiaztatuz.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Tresnak:</strong> Balantza, prezipitatu-ontzia, ura eta paper lehorgarria.</p>
+                        
+                        <div class="bg-white/60 p-5 rounded-lg border border-stone-300 shadow-sm relative">
+                            <i class="fa-solid fa-thumbtack absolute -top-3 left-4 text-red-500 text-2xl drop-shadow-md"></i>
+                            <h3 class="font-bold text-xl mb-2 ml-4">Jarraitu beharreko pausoak:</h3>
+                            <ol class="list-decimal ml-6 space-y-3 text-lg">
+                                <li>Harri lehorraren pisua apuntatzen dugu (1. ataleko datua).</li>
+                                <li>Harria urez betetako prezipitatu-ontzian murgiltzen dugu eta denbora luzez uzten dugu ahal duen guztia "edan" dezan.</li>
+                                <li>Atera eta <span class="highlight font-bold">KONTUZ</span> lehortzen dugu kanpotik paper lehorgarriarekin. (Kanpoko ura kendu nahi dugu, ez poroen barrukoa).</li>
+                                <li>Berriro pisatzen dugu. Pisu-diferentziak harrapatutako ura adierazten digu.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 4: REACTIVIDAD HCl -->
+            <section id="page4" class="page-content hidden">
+                <div class="tape top-2 left-1/2 transform -translate-x-1/2 rotate-1"></div>
+                
+                <h2 class="font-title text-5xl text-stone-800 mb-6 border-b-2 border-stone-400 pb-2">3. Azidoaren Proba (HCl)</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                    <div class="lg:col-span-3">
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Helburua:</strong> Harriaren osaeran kaltzio karbonatoa dagoen detektatzea.</p>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Tresnak:</strong> Azido klorhidriko (HCl) diluitua, Pasteur pipeta, <span class="highlight">segurtasun-betaurrekoak eta eskularruak</span>.</p>
+                        
+                        <p class="text-xl mb-4 bg-white/50 p-3 rounded">
+                            <strong>Prozedura:</strong> HCl tanta batzuk botatzen ditugu harriaren gainazalean eta eferbeszentziarik (etengabeko burbuilatzea) dagoen behatzen dugu.
+                        </p>
+
+                        <!-- Ojo al dato -->
+                        <div class="bg-green-100 border-l-4 border-green-600 p-4 mb-6 shadow-sm transform rotate-1">
+                            <h4 class="font-bold text-green-800 text-xl flex items-center gap-2 mb-2">
+                                <i class="fa-solid fa-leaf"></i> ADI DATU GEOLOGIKOARI!
+                            </h4>
+                            <p class="text-lg">
+                                Azidoa botatzean, normala da harri <strong>GUZTIEK</strong> hasieran apur bat burbuilatzea. Ez nahastu! Lehenengo burbuilatze hori azidoak <strong>materia organikoaren hondarrekin</strong> (goroldioa, lurra, elurzuloko bakterioak) erreakzionatzen duelako gertatzen da. 
+                                <br><br>Erreakzioa <strong>indartsua eta etengabea</strong> den erreparatu behar da. Gainazala garbitu ondoren burbuilatzen jarraitzen badu, harria bera ari da erreakzionatzen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 flex flex-col items-center">
+                        <div class="polaroid transform rotate-4 w-full max-w-xs mb-4">
+                            <div class="polaroid-img bg-stone-300 relative">
+                                <i class="fa-solid fa-eye-dropper absolute text-4xl text-amber-600" style="top:20%; left:40%"></i>
+                                <i class="fa-solid fa-circle-nodes absolute text-white text-sm" style="top:50%; left:50%"></i>
+                                <i class="fa-solid fa-circle-nodes absolute text-white text-lg" style="top:45%; left:55%"></i>
+                                <i class="fa-solid fa-gem text-stone-700 absolute text-6xl" style="bottom:20%; left:30%"></i>
+                            </div>
+                            <div class="polaroid-caption">HCl tantak eta burbuilak</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-6 mt-2">
+                    <div class="flex-1 bg-stone-800 text-green-400 font-typewriter p-4 rounded-lg shadow-inner">
+                        <p class="text-stone-300 mb-2 text-sm">// Erreakzio kimikoa Kareharria bada (Kaltzio Karbonatoa badu):</p>
+                        <p class="text-lg md:text-xl text-center">CaCO<sub>3</sub> + 2HCl &rarr; CaCl<sub>2</sub> + H<sub>2</sub>O + CO<sub>2</sub> &uarr;</p>
+                        <p class="text-stone-400 text-xs text-center mt-1">(CO2-a da burbuilen gasa)</p>
+                    </div>
+
+                    <div class="flex-1 border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                        <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">DATU ASMATUAK</div>
+                        <h4 class="font-title text-2xl text-red-700 mb-2">📝 ADIBIDEA (Asmatua!)</h4>
+                        <p class="text-lg">
+                            Azidoa botatzean, apur bat burbuilatu zuen hasieran materia organikoagatik, baina <strong>gero erabat gelditu zen</strong>. 
+                        </p>
+                        <p class="font-bold text-xl text-red-600 mt-2 text-center border-t border-red-200 pt-2">
+                            Emaitza: NEGATIBOA (Ez du CaCO<sub>3</sub>-rik)
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 5: pH -->
+            <section id="page5" class="page-content hidden">
+                <div class="tape top-6 left-10 transform -rotate-12 w-20"></div>
+                <div class="tape top-6 right-10 transform rotate-12 w-20"></div>
+
+                <h2 class="font-title text-5xl text-stone-800 mb-6 text-center">4. pH-a neurtzen</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <p class="text-xl mb-4"><strong class="font-title text-3xl text-amber-900">Helburua:</strong> Harriak H<sup>+</sup> ioiak (azidoak) edo OH<sup>-</sup> ioiak (basikoak) askatzen dituen egiaztatzea, inguruko ura eraldatuz.</p>
+                        <p class="text-xl mb-6"><strong class="font-title text-3xl text-amber-900">Tresnak:</strong> Prezipitatu-ontzia, ur destilatua (pH 7 neutroa), tira erreaktiboak edo pH-metroa.</p>
+                        
+                        <div class="bg-white/60 p-4 rounded border border-stone-300">
+                            <h3 class="font-bold text-xl mb-2">Jarraitu beharreko pausoak:</h3>
+                            <ol class="list-decimal ml-6 space-y-2 text-lg">
+                                <li>Harria ur destilatuan murgilduta uzten dugu denbora batez.</li>
+                                <li>Harriarekin kontaktuan dagoen uraren pH-a neurtzen dugu.</li>
+                                <li><span class="highlight">7tik gora igotzen bada:</span> OH<sup>-</sup> askatzen du (Basikoa).</li>
+                                <li><span class="highlight">7tik behera jaisten bada:</span> H<sup>+</sup> askatzen du (Azidoa).</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="polaroid transform rotate-1 w-full max-w-sm mb-6">
+                            <div class="polaroid-img bg-green-50 flex-col gap-2">
+                                <!-- Simulando escala de pH -->
+                                <div class="w-3/4 h-6 flex rounded overflow-hidden mb-2">
+                                    <div class="flex-1 bg-red-500"></div>
+                                    <div class="flex-1 bg-orange-400"></div>
+                                    <div class="flex-1 bg-yellow-300"></div>
+                                    <div class="flex-1 bg-green-500"></div>
+                                    <div class="flex-1 bg-blue-500"></div>
+                                    <div class="flex-1 bg-purple-600"></div>
+                                </div>
+                                <i class="fa-solid fa-fill-drip text-yellow-600 text-5xl"></i>
+                            </div>
+                            <div class="polaroid-caption">Tira erreaktiboa uretan</div>
+                        </div>
+
+                        <div class="w-full border-2 border-dashed border-red-400 p-4 rounded-lg bg-red-50 relative">
+                            <div class="absolute -top-3 -right-3 bg-red-500 text-white font-bold px-2 py-1 rounded text-sm transform rotate-12 shadow">DATU ASMATUAK</div>
+                            <h4 class="font-title text-2xl text-red-700 mb-2">📝 ADIBIDEA (Asmatua!)</h4>
+                            <ul class="font-typewriter text-lg space-y-1">
+                                <li>> Uraren hasierako pH-a: 7.0</li>
+                                <li>> Uraren amaierako pH-a: <span class="text-green-700 font-bold">6.8</span></li>
+                                <li class="text-sm text-stone-600 mt-2 border-t border-red-200 pt-2">
+                                    (Oso apur bat azidoa, ia neutroa).
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGINA 6: CONCLUSIONES -->
+            <section id="page6" class="page-content hidden">
+                <div class="tape top-2 right-1/4 transform rotate-3 w-32"></div>
+
+                <h2 class="font-title text-5xl text-stone-800 mb-6 text-center">5. Epaia</h2>
+
+                <!-- Chuleta del Geólogo -->
+                <div class="bg-[#f0e6d2] border-2 border-stone-400 p-5 rounded-lg mb-8 shadow-[4px_4px_0_0_rgba(83,92,104,1)]">
+                    <h3 class="font-title text-4xl text-stone-800 mb-4 flex justify-center items-center gap-3">
+                        <i class="fa-solid fa-map-location-dot"></i> Geologoaren Txuleta
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b pb-1">🪨 Kareharria</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Dentsitatea: Ertaina</li>
+                                <li>• Porositatea: Pixka bat porotsua</li>
+                                <li>• HCl: <strong class="text-red-600">ERREAKZIO INDARTSUA</strong></li>
+                                <li>• pH: Normalean basikoa da (>7)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-stone-200 p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b border-stone-400 pb-1">⬛ Arbela</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Dentsitatea: <strong class="text-green-700">Altua</strong></li>
+                                <li>• Porositatea: <strong class="text-red-600">Ia nulua (Iragazgaitza)</strong></li>
+                                <li>• HCl: Erreakzio jarraitu GABE</li>
+                                <li>• pH: Neutroa / Aldatu gabea</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-100 p-3 rounded shadow-sm">
+                            <h4 class="font-bold text-xl mb-2 text-center border-b border-amber-300 pb-1">🧱 Harri Zeramikoa</h4>
+                            <ul class="text-md space-y-1">
+                                <li>• Dentsitatea: Aldakorra</li>
+                                <li>• Porositatea: <strong class="text-green-700">OSO porotsua</strong></li>
+                                <li>• HCl: Erreakzio jarraitu GABE</li>
+                                <li>• pH: Aldakorra, normalean neutroa</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conclusión del ejemplo -->
+                <div class="border-4 border-double border-red-500 bg-red-50 p-6 rounded relative transform -rotate-1">
+                    <div class="absolute -top-4 -left-4 bg-red-600 text-white font-bold px-4 py-2 rounded-full transform -rotate-12 shadow-lg border-2 border-white">
+                        ADIBIDE KASUA
+                    </div>
+                    <h3 class="font-title text-3xl text-red-800 mb-4 ml-6">Zer zen gure "Harri Mamua"?</h3>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 items-center">
+                        <div class="flex-1 text-xl leading-relaxed">
+                            <p>Gure datu asmatuen laburpena:</p>
+                            <ul class="font-typewriter text-stone-700 ml-4 mb-4">
+                                <li>> Dentsitatea: 2.82 g/mL (Altua)</li>
+                                <li>> 3.3 g ur xurgatu zituen (Nahiko porotsua)</li>
+                                <li>> HCl: NEGATIBOA</li>
+                                <li>> pH: 6.8 (Neutroa)</li>
+                            </ul>
+                            <p class="bg-white p-3 rounded border border-red-200 shadow-sm">
+                                <strong>Analisia:</strong> Azidoarekin etengabe erreakzionatzen ez duenez, <em>Kareharria</em> baztertzen dugu. Ur asko xurgatzen duenez (oso porotsua), <em>Arbela</em> baztertzen dugu, iragazgaitza baita. Bazterketa bidez, probek adierazten dute zera baten zatia dela...
+                            </p>
+                        </div>
+                        <div class="text-center bg-red-200 p-6 rounded-full w-48 h-48 flex flex-col items-center justify-center border-4 border-red-400 shadow-inner flex-shrink-0">
+                            <i class="fa-solid fa-chess-rook text-5xl text-red-800 mb-2"></i>
+                            <span class="font-bold text-2xl font-title leading-none">HARRI<br>ZERAMIKOA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cierre -->
+                <div class="mt-8 text-center bg-stone-800 text-white p-6 rounded-lg transform rotate-1 shadow-xl">
+                    <h3 class="font-title text-4xl text-amber-400 mb-2">ORAIN ZUEN TXANDA DA!</h3>
+                    <p class="text-xl font-hand">Joan zuen benetako dosierrera eta frogatu zer aurkitu duzuen zuen taldeko harrien benetako datuak gurutzatuz.</p>
+                </div>
+                <div class="tape bottom-2 right-1/2 transform translate-x-1/2 rotate-1 w-40"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- SCRIPT DE NAVEGACIÓN -->
+    <script>
+        function showPage(pageId) {
+            // 1. Orrialde guztiak ezkutatu
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('block');
+            });
+
+            // 2. Hautatutako orria erakutsi
+            const selectedPage = document.getElementById(pageId);
+            selectedPage.classList.remove('hidden');
+            selectedPage.classList.add('block');
+
+            // 3. Fitxen estiloak eguneratu
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active', 'font-bold');
+            });
+            
+            const activeTab = document.getElementById('tab-' + pageId);
+            activeTab.classList.add('active', 'font-bold');
+
+            // 4. Beharrezkoa bada mugikorretan hasierara joan (scroll)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
